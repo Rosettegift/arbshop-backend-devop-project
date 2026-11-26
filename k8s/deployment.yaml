@@ -1,0 +1,42 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: arbshop-backend
+  labels:
+    app: arbshop-backend
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: arbshop-backend
+  template:
+    metadata:
+      labels:
+        app: arbshop-backend
+        prometheus.io/scrape: "true"
+        prometheus.io/path: "/metrics"
+        prometheus.io/port: "8000"
+    spec:
+      containers:
+        - name: arbshop-backend
+          image: arbshop-backend:latest
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: WHATSAPP_NUMBER
+              value: "237600000000"
+            - name: ADMIN_ACCESS_CODE
+              value: "ARBSHOP-ADMIN-2026"
+          ports:
+            - containerPort: 8000
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 15
